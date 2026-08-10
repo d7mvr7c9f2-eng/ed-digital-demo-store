@@ -9,6 +9,31 @@
  */
 {
   "sections": {
+    "tropical_spa_experience_ymy3XY": {
+      "type": "tropical-spa-experience",
+      "name": "Tropical Spa Experience",
+      "settings": {
+        "hero_product": "charcoal-deep-clean-bundle",
+        "heading_fallback": "Escape to Your Tropical Spa Oasis",
+        "subheading_fallback": "Relax, restore, and rejuvenate with our island-inspired self-care collection.",
+        "hero_image": "shopify://shop_images/Main.jpg",
+        "hero_height": "medium",
+        "hero_overlay_opacity": 30,
+        "hero_button_label": "Shop the Collection",
+        "hero_button_link": "",
+        "collection": "",
+        "grid_heading": "Shop Tropical Spa",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "columns_gap": 16,
+        "enable_scroll_animations": true,
+        "section_width": "page-width",
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
+    },
     "hero_jVaWmY": {
       "type": "hero",
       "blocks": {
@@ -292,36 +317,11 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
-    },
-    "tropical_spa_experience_ymy3XY": {
-      "type": "tropical-spa-experience",
-      "name": "Tropical Spa Experience",
-      "settings": {
-        "hero_product": "charcoal-deep-clean-bundle",
-        "heading_fallback": "Escape to Your Tropical Spa Oasis",
-        "subheading_fallback": "Relax, restore, and rejuvenate with our island-inspired self-care collection.",
-        "hero_image": "shopify://shop_images/Main.jpg",
-        "hero_height": "medium",
-        "hero_overlay_opacity": 30,
-        "hero_button_label": "Shop the Collection",
-        "hero_button_link": "",
-        "collection": "",
-        "grid_heading": "Shop Tropical Spa",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "columns_mobile": "2",
-        "columns_gap": 16,
-        "enable_scroll_animations": true,
-        "section_width": "page-width",
-        "background_color": "",
-        "padding-block-start": 48,
-        "padding-block-end": 48
-      }
     }
   },
   "order": [
+    "tropical_spa_experience_ymy3XY",
     "hero_jVaWmY",
-    "product_list_fa6P9H",
-    "tropical_spa_experience_ymy3XY"
+    "product_list_fa6P9H"
   ]
 }
