@@ -5,508 +5,94 @@
 ></script>
 
 {% liquid
-  assign hero_heading = section.settings.heading_fallback
-  assign hero_subheading = section.settings.subheading_fallback
-
-  if section.settings.hero_product != blank
-    if section.settings.hero_product.metafields.custom.banner_heading_v2 != blank
-      assign hero_heading = section.settings.hero_product.metafields.custom.banner_heading_v2.value
-    endif
-    if section.settings.hero_product.metafields.custom.banner_subheading_v2 != blank
-      assign hero_subheading = section.settings.hero_product.metafields.custom.banner_subheading_v2.value
-    endif
-  endif
-
-  assign products_to_show = section.settings.products_to_show
-  assign placeholder_images = 'product-1,product-2,product-3,product-4' | split: ','
-  assign hero_image_alt = section.settings.hero_image.alt | default: hero_heading
+  assign fallback_image_url = 'https://cdn.shopify.com/s/files/1/0717/0886/8723/files/magnific_flat-lay-overhead-photo-o_CqHRqZqEEy.jpg?v=1786391122'
+  assign fallback_image_width = 1344
+  assign fallback_image_height = 768
+  assign bg_alt = section.settings.background_image.alt | default: 'Tropical Spa collection flat lay'
 
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
 
-<tropical-spa-experience
-  id="TropicalSpaExperience-{{ section.id }}"
+<div
   class="
-    tropical-spa
+    tropical-spa-hotspots
     section section--{{ section.settings.section_width }}
     spacing-style
     {%- if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
   "
-  style="
-    {% render 'spacing-style', settings: section.settings %}
-    --tropical-spa-columns-desktop: {{ section.settings.columns_desktop }};
-    --tropical-spa-columns-mobile: {{ section.settings.columns_mobile }};
-    --tropical-spa-columns-gap: {{ section.settings.columns_gap }}px;
-    --tropical-spa-overlay-opacity: {{ section.settings.hero_overlay_opacity | divided_by: 100.0 }};
-  "
-  {% if section.settings.enable_scroll_animations %}
-    data-animate="true"
-  {% endif %}
+  style="{% render 'spacing-style', settings: section.settings %}"
 >
-  <div class="tropical-spa__container">
-    <div class="tropical-spa__hero tropical-spa__hero--{{ section.settings.hero_height }}">
-      {%- if section.settings.hero_image != blank -%}
+  <tropical-spa-hotspots-component
+    id="TropicalSpaHotspots-{{ section.id }}"
+    class="tropical-spa-hotspots__container"
+    data-testid="tropical-spa-hotspots"
+  >
+    <div class="tropical-spa-hotspots__markers">
+      {%- if section.settings.background_image != blank -%}
         {{
-          section.settings.hero_image
-          | image_url: width: 2400
+          section.settings.background_image
+          | image_url: width: 2200
           | image_tag:
             loading: 'lazy',
             sizes: '100vw',
-            widths: '750, 1100, 1500, 2000, 2400',
-            class: 'tropical-spa__hero-image',
-            alt: hero_image_alt
+            widths: '750, 1100, 1500, 1800, 2200',
+            class: 'tropical-spa-hotspots__image',
+            width: section.settings.background_image.width,
+            height: section.settings.background_image.height,
+            alt: bg_alt
         }}
       {%- else -%}
-        {{ 'hero-apparel-1' | placeholder_svg_tag: 'tropical-spa__hero-image tropical-spa__hero-image--placeholder' }}
-      {%- endif -%}
-
-      <div
-        class="tropical-spa__hero-overlay"
-        aria-hidden="true"
-      ></div>
-
-      <div class="tropical-spa__hero-content">
-        {%- if hero_heading != blank -%}
-          <h2
-            class="tropical-spa__heading"
-            data-spa-animate
-            style="--spa-animate-index: 0;"
-          >
-            {{ hero_heading | escape }}
-          </h2>
-        {%- endif -%}
-
-        {%- if hero_subheading != blank -%}
-          <p
-            class="tropical-spa__subheading"
-            data-spa-animate
-            style="--spa-animate-index: 1;"
-          >
-            {{ hero_subheading | escape }}
-          </p>
-        {%- endif -%}
-
-        {%- if section.settings.hero_button_label != blank -%}
-          <a
-            href="{{ section.settings.hero_button_link | default: '#' }}"
-            class="tropical-spa__button button"
-            data-spa-animate
-            style="--spa-animate-index: 2;"
-          >
-            {{ section.settings.hero_button_label | escape }}
-          </a>
-        {%- endif -%}
-      </div>
-    </div>
-
-    <div class="tropical-spa__grid-section">
-      {%- if section.settings.grid_heading != blank -%}
-        <h3
-          class="tropical-spa__grid-heading"
-          data-spa-animate
-          style="--spa-animate-index: 0;"
+        <img
+          class="tropical-spa-hotspots__image"
+          src="{{ fallback_image_url }}"
+          width="{{ fallback_image_width }}"
+          height="{{ fallback_image_height }}"
+          alt="{{ bg_alt }}"
+          loading="lazy"
         >
-          {{ section.settings.grid_heading | escape }}
-        </h3>
       {%- endif -%}
 
-      <ul
-        class="tropical-spa__grid"
-        role="list"
-        data-testid="tropical-spa-grid"
-      >
-        {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
-          {%- for product in section.settings.collection.products limit: products_to_show -%}
-            <li
-              class="tropical-spa__grid-item"
-              data-spa-animate
-              style="--spa-animate-index: {{ forloop.index0 | modulo: 4 | plus: 1 }};"
-            >
-              <a
-                href="{{ product.url }}"
-                class="tropical-spa__card"
-              >
-                <span class="tropical-spa__card-media">
-                  {%- liquid
-                    assign card_placeholder_index = forloop.index0 | modulo: 4
-                  -%}
-                  {%- if product.featured_image != blank -%}
-                    {%- liquid
-                      assign card_alt = product.featured_image.alt | default: product.title
-                    -%}
-                    {{
-                      product.featured_image
-                      | image_url: width: 800
-                      | image_tag:
-                        loading: 'lazy',
-                        sizes: '(min-width: 750px) 25vw, 50vw',
-                        widths: '200, 400, 600, 800',
-                        class: 'tropical-spa__card-image',
-                        alt: card_alt
-                    }}
-                  {%- else -%}
-                    {{ placeholder_images[card_placeholder_index] | placeholder_svg_tag: 'tropical-spa__card-image tropical-spa__card-image--placeholder' }}
-                  {%- endif -%}
-                </span>
-                <span class="tropical-spa__card-info">
-                  <span class="tropical-spa__card-title">{{ product.title | escape }}</span>
-                  <span class="tropical-spa__card-price">
-                    {%- if product.compare_at_price > product.price -%}
-                      <span class="tropical-spa__card-price--sale">{{ product.price | money }}</span>
-                      <span class="tropical-spa__card-price--compare">{{ product.compare_at_price | money }}</span>
-                    {%- else -%}
-                      {{ product.price | money }}
-                    {%- endif -%}
-                  </span>
-                </span>
-              </a>
-            </li>
-          {%- endfor -%}
-        {%- else -%}
-          {%- for i in (1..products_to_show) -%}
-            <li
-              class="tropical-spa__grid-item"
-              data-spa-animate
-              style="--spa-animate-index: {{ forloop.index0 | modulo: 4 | plus: 1 }};"
-            >
-              {%- liquid
-                assign card_placeholder_index = forloop.index0 | modulo: 4
-              -%}
-              <span class="tropical-spa__card tropical-spa__card--placeholder">
-                <span class="tropical-spa__card-media">
-                  {{ placeholder_images[card_placeholder_index] | placeholder_svg_tag: 'tropical-spa__card-image tropical-spa__card-image--placeholder' }}
-                </span>
-                <span class="tropical-spa__card-info">
-                  <span class="tropical-spa__card-title">{{ 'placeholders.product_title' | t }}</span>
-                  <span class="tropical-spa__card-price">{{ 1999 | money }}</span>
-                </span>
-              </span>
-            </li>
-          {%- endfor -%}
-          {%- if request.design_mode -%}
-            <li class="tropical-spa__grid-empty-notice">
-              Select a collection in the section settings to display real products.
-            </li>
-          {%- endif -%}
-        {%- endif -%}
-      </ul>
+      {% content_for 'blocks' %}
     </div>
-  </div>
-</tropical-spa-experience>
+  </tropical-spa-hotspots-component>
+</div>
 
 {% stylesheet %}
-  .tropical-spa {
-    position: relative;
-    container-type: inline-size;
-  }
-
-  .tropical-spa__container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xl, 3rem);
-  }
-
-  /* Hero */
-  .tropical-spa__hero {
-    position: relative;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border-radius: var(--style-border-radius-md, 0.8rem);
-    min-height: 60vh;
-  }
-
-  .tropical-spa__hero--small {
-    min-height: 40vh;
-  }
-
-  .tropical-spa__hero--medium {
-    min-height: 60vh;
-  }
-
-  .tropical-spa__hero--large {
-    min-height: 85vh;
-  }
-
-  .tropical-spa__hero-image,
-  .tropical-spa__hero-image--placeholder {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-  }
-
-  .tropical-spa__hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgb(0 0 0 / var(--tropical-spa-overlay-opacity, 0.3));
-    pointer-events: none;
-  }
-
-  .tropical-spa__hero-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm, 1rem);
-    max-width: 40rem;
-    padding: var(--space-lg, 2rem);
-    text-align: center;
-    color: #fff;
-  }
-
-  .tropical-spa__heading {
-    margin: 0;
-  }
-
-  .tropical-spa__subheading {
-    margin: 0;
-  }
-
-  /* Product grid */
-  .tropical-spa__grid-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md, 1.5rem);
-  }
-
-  .tropical-spa__grid-heading {
-    margin: 0;
-  }
-
-  .tropical-spa__grid {
-    display: grid;
-    grid-template-columns: repeat(var(--tropical-spa-columns-mobile, 2), 1fr);
-    gap: var(--tropical-spa-columns-gap, 16px);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    @container (min-width: 750px) {
-      grid-template-columns: repeat(var(--tropical-spa-columns-desktop, 4), 1fr);
-    }
-  }
-
-  .tropical-spa__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs, 0.25rem);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .tropical-spa__card-media {
+  .tropical-spa-hotspots__container {
     display: block;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-radius: var(--style-border-radius-sm, 0.6rem);
-    background: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
-  }
-
-  .tropical-spa__card-image,
-  .tropical-spa__card-image--placeholder {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-    transition: transform var(--animation-speed-slow, 0.2s) var(--animation-easing, ease-in-out);
   }
 
-  .tropical-spa__card:hover .tropical-spa__card-image {
-    transform: scale(1.03);
+  .tropical-spa-hotspots__markers {
+    position: relative;
+    width: 100%;
   }
 
-  .tropical-spa__card-info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4xs, 0.125rem);
-    padding-block-start: var(--space-3xs, 0.25rem);
-  }
-
-  .tropical-spa__card-title {
-    font-weight: var(--font-body--weight, normal);
-  }
-
-  .tropical-spa__card-price {
-    display: flex;
-    gap: var(--space-3xs, 0.25rem);
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
-  }
-
-  .tropical-spa__card-price--sale {
-    color: var(--color-foreground);
-  }
-
-  .tropical-spa__card-price--compare {
-    text-decoration: line-through;
-    opacity: 0.6;
-  }
-
-  .tropical-spa__grid-empty-notice {
-    grid-column: 1 / -1;
-    padding: var(--space-md, 1.5rem);
-    text-align: center;
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
-  }
-
-  /* Scroll-triggered fade-in animation */
-  [data-spa-animate] {
-    opacity: 0;
-    transform: translateY(16px);
-    transition:
-      opacity var(--animation-speed-slow, 0.4s) ease-out,
-      transform var(--animation-speed-slow, 0.4s) ease-out;
-    transition-delay: calc(var(--spa-animate-index, 0) * 80ms);
-  }
-
-  [data-spa-animate].spa-animate--visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-spa-animate] {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
+  .tropical-spa-hotspots__image {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Tropical Spa Experience",
+  "name": "Tropical Spa Hotspots",
   "tag": "section",
-  "class": "tropical-spa-wrapper section-wrapper",
+  "class": "tropical-spa-hotspots-wrapper section-wrapper",
+  "blocks": [
+    {
+      "type": "_tropical-spa-hotspot"
+    }
+  ],
   "settings": [
     {
-      "type": "header",
-      "content": "Hero banner"
-    },
-    {
-      "type": "product",
-      "id": "hero_product",
-      "label": "Hero content source product",
-      "info": "Pulls the heading and subheading from this product's banner_heading_v2 / banner_subheading_v2 metafields (custom namespace). Falls back to the text below if blank."
-    },
-    {
-      "type": "text",
-      "id": "heading_fallback",
-      "label": "Fallback heading",
-      "default": "Escape to Your Tropical Spa Oasis"
-    },
-    {
-      "type": "text",
-      "id": "subheading_fallback",
-      "label": "Fallback subheading",
-      "default": "Relax, restore, and rejuvenate with our island-inspired self-care collection."
-    },
-    {
       "type": "image_picker",
-      "id": "hero_image",
-      "label": "Background image"
-    },
-    {
-      "type": "select",
-      "id": "hero_height",
-      "label": "Hero height",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
-    },
-    {
-      "type": "range",
-      "id": "hero_overlay_opacity",
-      "label": "Overlay opacity",
-      "min": 0,
-      "max": 100,
-      "step": 5,
-      "unit": "%",
-      "default": 30
-    },
-    {
-      "type": "text",
-      "id": "hero_button_label",
-      "label": "Button label",
-      "default": "Shop the Collection"
-    },
-    {
-      "type": "url",
-      "id": "hero_button_link",
-      "label": "Button link"
-    },
-    {
-      "type": "header",
-      "content": "Product grid"
-    },
-    {
-      "type": "collection",
-      "id": "collection",
-      "label": "Collection",
-      "info": "Choose your Tropical Spa collection."
-    },
-    {
-      "type": "text",
-      "id": "grid_heading",
-      "label": "Grid heading",
-      "default": "Shop Tropical Spa"
-    },
-    {
-      "type": "range",
-      "id": "products_to_show",
-      "label": "Products to show",
-      "min": 2,
-      "max": 12,
-      "step": 1,
-      "default": 8
-    },
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "label": "Columns (desktop)",
-      "min": 2,
-      "max": 5,
-      "step": 1,
-      "default": 4
-    },
-    {
-      "type": "select",
-      "id": "columns_mobile",
-      "label": "Columns (mobile)",
-      "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" }
-      ],
-      "default": "2"
-    },
-    {
-      "type": "range",
-      "id": "columns_gap",
-      "label": "Grid gap",
-      "min": 0,
-      "max": 40,
-      "step": 4,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_scroll_animations",
-      "label": "Enable scroll fade-in animations",
-      "default": true,
-      "info": "Automatically disabled for visitors who prefer reduced motion."
+      "id": "background_image",
+      "label": "Background image",
+      "info": "Defaults to the Tropical Spa flat-lay photo when no image is selected."
     },
     {
       "type": "header",
@@ -520,7 +106,7 @@
         { "value": "page-width", "label": "Page width" },
         { "value": "full-width", "label": "Full width" }
       ],
-      "default": "page-width"
+      "default": "full-width"
     },
     {
       "type": "color",
@@ -539,7 +125,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 48
+      "default": 0
     },
     {
       "type": "range",
@@ -549,29 +135,57 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 48
+      "default": 0
     }
   ],
   "presets": [
     {
-      "name": "Tropical Spa Experience",
+      "name": "Tropical Spa Hotspots",
       "category": "Custom",
       "settings": {
-        "heading_fallback": "Escape to Your Tropical Spa Oasis",
-        "subheading_fallback": "Relax, restore, and rejuvenate with our island-inspired self-care collection.",
-        "hero_height": "medium",
-        "hero_overlay_opacity": 30,
-        "hero_button_label": "Shop the Collection",
-        "grid_heading": "Shop Tropical Spa",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "columns_mobile": "2",
-        "columns_gap": 16,
-        "enable_scroll_animations": true,
-        "section_width": "page-width",
-        "padding-block-start": 48,
-        "padding-block-end": 48
-      }
+        "section_width": "full-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      },
+      "blocks": {
+        "hotspot-1": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356328931443", "position_x": 32, "position_y": 28 }
+        },
+        "hotspot-2": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356329062515", "position_x": 29, "position_y": 36 }
+        },
+        "hotspot-3": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356329291891", "position_x": 51, "position_y": 31 }
+        },
+        "hotspot-4": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356328964211", "position_x": 73, "position_y": 35 }
+        },
+        "hotspot-5": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356329357427", "position_x": 81, "position_y": 48 }
+        },
+        "hotspot-6": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356329095283", "position_x": 34, "position_y": 65 }
+        },
+        "hotspot-7": {
+          "type": "_tropical-spa-hotspot",
+          "settings": { "product": "gid://shopify/Product/8356329422963", "position_x": 52, "position_y": 66 }
+        }
+      },
+      "block_order": [
+        "hotspot-1",
+        "hotspot-2",
+        "hotspot-3",
+        "hotspot-4",
+        "hotspot-5",
+        "hotspot-6",
+        "hotspot-7"
+      ]
     }
   ]
 }
