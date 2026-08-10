@@ -1,0 +1,222 @@
+{% liquid
+  assign hotspot_product = block.settings.product
+  assign display_label = block.settings.label_override | default: hotspot_product.title
+  assign has_product = false
+  if hotspot_product != blank
+    assign has_product = true
+  endif
+  assign marker_label = display_label | default: 'Product details'
+%}
+
+<tropical-spa-hotspot
+  class="tropical-spa-hotspot{% if has_product == false and request.design_mode == false %} tropical-spa-hotspot--hidden{% endif %}"
+  style="--hotspot-x: {{ block.settings.position_x }}%; --hotspot-y: {{ block.settings.position_y }}%;"
+  data-id="{{ block.id }}"
+  {{ block.shopify_attributes }}
+>
+  <button
+    type="button"
+    class="tropical-spa-hotspot__marker"
+    aria-expanded="false"
+    aria-label="{{ 'accessibility.show_product_details' | t: product_name: marker_label }}"
+    ref="marker"
+  ></button>
+
+  <div
+    class="tropical-spa-hotspot__card"
+    aria-hidden="true"
+    ref="card"
+  >
+    {% if has_product %}
+      <a
+        href="{{ hotspot_product.url }}"
+        class="tropical-spa-hotspot__card-link"
+      >
+        <span class="tropical-spa-hotspot__card-title">{{ display_label | escape }}</span>
+        <span class="tropical-spa-hotspot__card-price">{{ hotspot_product.price | money }}</span>
+        <span class="tropical-spa-hotspot__card-cta">View product</span>
+      </a>
+    {% else %}
+      <p class="tropical-spa-hotspot__card-placeholder">Select a product in the section settings.</p>
+    {% endif %}
+  </div>
+</tropical-spa-hotspot>
+
+{% stylesheet %}
+  .tropical-spa-hotspot {
+    position: absolute;
+    left: var(--hotspot-x, 50%);
+    top: var(--hotspot-y, 50%);
+    translate: -50% -50%;
+    z-index: var(--layer-flat, 1);
+  }
+
+  .tropical-spa-hotspot.is-open {
+    z-index: var(--layer-raised, 2);
+  }
+
+  .tropical-spa-hotspot--hidden {
+    display: none;
+  }
+
+  .tropical-spa-hotspot__marker {
+    display: block;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid rgb(255 255 255 / 0.9);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tropical-spa-hotspot__marker::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    border-radius: 50%;
+    animation: tropical-spa-hotspot-pulse 2.2s ease-out infinite;
+  }
+
+  .tropical-spa-hotspot.is-open .tropical-spa-hotspot__marker,
+  .tropical-spa-hotspot__marker:hover,
+  .tropical-spa-hotspot__marker:focus-visible {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .tropical-spa-hotspot__marker:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  @keyframes tropical-spa-hotspot-pulse {
+    0% {
+      opacity: 0.8;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tropical-spa-hotspot__marker::after {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+
+  .tropical-spa-hotspot__card {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    margin-block-start: 12px;
+    width: max-content;
+    min-width: 180px;
+    max-width: 240px;
+    background: rgb(var(--color-background-rgb, 255 255 255));
+    border-radius: var(--style-border-radius-sm, 0.6rem);
+    box-shadow: var(--shadow-popover, 0 4px 16px rgb(0 0 0 / 0.15));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--animation-speed-medium, 0.15s) var(--animation-easing, ease-in-out),
+      transform var(--animation-speed-medium, 0.15s) var(--animation-easing, ease-in-out);
+    transform: translateY(4px);
+  }
+
+  .tropical-spa-hotspot.is-open .tropical-spa-hotspot__card {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tropical-spa-hotspot__card {
+      transition: none;
+    }
+  }
+
+  .tropical-spa-hotspot__card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tropical-spa-hotspot__card-placeholder {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .tropical-spa-hotspot__card-title {
+    font-weight: 600;
+  }
+
+  .tropical-spa-hotspot__card-price {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .tropical-spa-hotspot__card-cta {
+    margin-block-start: 4px;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hotspot",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "label_override",
+      "label": "Custom label",
+      "info": "Optional. Overrides the product title shown on the card."
+    },
+    {
+      "type": "range",
+      "id": "position_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "position_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hotspot"
+    }
+  ]
+}
+{% endschema %}
